@@ -103,6 +103,8 @@ zabbix("action.create", {"name": "Hand over to Automatio", "eventsource": 0, "es
 
 def push(value):
     answer = zabbix("history.push", [{"itemid": item, "value": value}])
+    if any(row.get("error") for row in answer["data"]):
+        print("   ", answer, flush=True)
     return answer["response"] == "success" and not any(row.get("error") for row in answer["data"])
 
 
