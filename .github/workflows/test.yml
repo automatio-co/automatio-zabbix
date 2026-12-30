@@ -1,0 +1,27 @@
+name: test
+on: [push, workflow_dispatch]
+permissions: { contents: read }
+jobs:
+  script:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: node --test tests/webhook.test.mjs
+  zabbix:
+    needs: script
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { zabbix: ["8.0", "7.0"] }
+    env: { ZABBIX: "${{ matrix.zabbix }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker compose -f tests/docker-compose.yml up -d --quiet-pull
+      - run: python3 tests/in_zabbix.py
+      - run: npm install --no-save --no-audit --no-fund playwright@1.56.1 && node tests/pictures.mjs
+      - if: always()
+        run: docker compose -f tests/docker-compose.yml logs server | grep -i "automatio\|error" | tail -40 || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "pictures-${{ matrix.zabbix }}", path: out/, if-no-files-found: ignore }
