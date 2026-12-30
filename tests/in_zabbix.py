@@ -112,7 +112,7 @@ until("the server takes a value", lambda: push(97))
 
 
 def event():
-    found = zabbix("event.get", {"hostids": host, "value": 1, "selectTags": "extend", "select_acknowledges": "extend", "output": "extend"})
+    found = zabbix("event.get", {"hostids": host, "value": 1, "selectTags": "extend", "selectAcknowledges": "extend", "output": "extend"})
     return found and found[0]
 
 
