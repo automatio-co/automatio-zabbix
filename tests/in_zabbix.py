@@ -90,7 +90,7 @@ zabbix("user.update", {"userid": admin, "medias": [{"mediatypeid": media["mediat
 
 group = zabbix("hostgroup.create", {"name": "Shop"})["groupids"][0]
 host = zabbix("host.create", {"host": "web-1", "groups": [{"groupid": group}]})["hostids"][0]
-item = zabbix("item.create", {"hostid": host, "name": "Disk used", "key_": "disk.used", "type": 2, "value_type": 0, "units": "%"})["itemids"][0]
+item = zabbix("item.create", {"hostid": host, "name": "Disk used", "key_": "disk.used", "type": 2, "value_type": 0, "units": "%", "trapper_hosts": "0.0.0.0/0"})["itemids"][0]
 zabbix("trigger.create", {"description": 'Disk is almost full: "/var" ü', "expression": "last(/web-1/disk.used)>90", "priority": 4, "opdata": "{ITEM.LASTVALUE1}",
                           "comments": "The disk holds the logs of the shop.", "manual_close": 1})
 operation = {"operationtype": 0, "opmessage": {"default_msg": 1, "mediatypeid": media["mediatypeid"]}, "opmessage_usr": [{"userid": admin}]}
